@@ -13,6 +13,7 @@ class InvoiceItem(BaseModel):
     title: str = Field(..., description="项目标题")
     details: str = Field(default="", description="项目详情")
     checked: bool = Field(default=False, description="是否已完成")
+    note: str = Field(default="", description="项目备注")
 
     class Config:
         json_schema_extra = {
@@ -20,7 +21,8 @@ class InvoiceItem(BaseModel):
                 "id": 1,
                 "title": "梦蒂莎送卓越",
                 "details": "黄米颗粒做26米",
-                "checked": False
+                "checked": False,
+                "note": ""
             }
         }
 

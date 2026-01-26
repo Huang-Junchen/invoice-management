@@ -58,7 +58,8 @@ def parse_markdown_to_items(markdown_text: str) -> List[InvoiceItem]:
             id=index,
             title=title,
             details=details,
-            checked=checked
+            checked=checked,
+            note=""
         ))
 
     logger.debug(f"解析了 {len(items)} 个项目")
@@ -87,6 +88,10 @@ def items_to_markdown(items: List[InvoiceItem]) -> str:
                 stripped = detail_line.strip()
                 if stripped:
                     lines.append(f"  {stripped}")
+
+        # 添加备注（带缩进和标记）
+        if item.note:
+            lines.append(f"  📝 备注：{item.note}")
 
         # 项目间空行
         lines.append('')
@@ -207,7 +212,8 @@ def format_export_text(items: List[InvoiceItem]) -> str:
         text += f"{index}. {item.title}\n"
         if item.details:
             text += f"{item.details}\n"
-        text += "-" * 30 + "\n"
+        if item.note:
+            text += f"备注：{item.note}\n"
 
     return text
 
