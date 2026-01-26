@@ -3,9 +3,65 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>发票项目勾选工具 - Web版</title>
+    <title>INVOICE // 发票管理系统</title>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            /* 基础色彩系统 */
+            --bg-primary: #0d0e12;
+            --bg-secondary: #14161b;
+            --bg-tertiary: #1a1d24;
+            --bg-elevated: #222630;
+
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-default: rgba(255, 255, 255, 0.10);
+            --border-strong: rgba(255, 255, 255, 0.16);
+
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.78);
+            --text-tertiary: rgba(255, 255, 255, 0.56);
+            --text-muted: rgba(255, 255, 255, 0.36);
+
+            /* 强调色系统 */
+            --accent-primary: #00f5d4;
+            --accent-primary-dim: rgba(0, 245, 212, 0.12);
+            --accent-secondary: #7b61ff;
+            --accent-secondary-dim: rgba(123, 97, 255, 0.12);
+
+            /* 功能色 */
+            --success: #22c55e;
+            --success-dim: rgba(34, 197, 94, 0.12);
+            --danger: #ef4444;
+            --danger-dim: rgba(239, 68, 68, 0.12);
+            --warning: #f59e0b;
+
+            /* 间距系统 */
+            --space-xs: 4px;
+            --space-sm: 8px;
+            --space-md: 12px;
+            --space-lg: 16px;
+            --space-xl: 24px;
+            --space-2xl: 32px;
+
+            /* 圆角 */
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+
+            /* 阴影 */
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 12px 24px rgba(0, 0, 0, 0.4);
+
+            /* 字体 */
+            --font-display: 'Outfit', -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,314 +69,837 @@
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: #f5f7fa;
+            font-family: var(--font-display);
+            background: linear-gradient(135deg, #0f1116 0%, #0d0e12 50%, #10121a 100%);
+            color: var(--text-primary);
             min-height: 100vh;
-            padding: 12px;
+            overflow: hidden;
+            line-height: 1.6;
         }
 
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-            overflow: hidden;
+        /* 背景装饰 */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                radial-gradient(ellipse at 20% 30%, rgba(0, 245, 212, 0.03) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 70%, rgba(123, 97, 255, 0.03) 0%, transparent 50%),
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size:
+                100% 100%,
+                100% 100%,
+                60px 60px,
+                60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #app {
+            position: relative;
+            z-index: 1;
+            height: 100vh;
             display: flex;
             flex-direction: column;
-            height: calc(100vh - 24px);
         }
 
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 12px 20px;
+        /* 顶部导航 */
+        .navbar {
+            height: 52px;
+            background: rgba(13, 14, 18, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-default);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-xl);
+            flex-shrink: 0;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: var(--accent-primary);
+            text-shadow: 0 0 24px rgba(0, 245, 212, 0.4);
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            box-shadow: 0 0 24px rgba(0, 245, 212, 0.35);
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: var(--space-sm);
+        }
+
+        /* 主布局 */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr 280px;
+            gap: 0;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* 左侧边栏 */
+        .sidebar {
+            background: linear-gradient(180deg, var(--bg-secondary), var(--bg-tertiary));
+            border-right: 1px solid var(--border-default);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .sidebar-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-tertiary);
+            margin-bottom: var(--space-md);
+        }
+
+        /* 日历选择器 */
+        .calendar-wrapper {
+            position: relative;
+        }
+
+        .calendar-input {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .calendar-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-primary-dim);
+        }
+
+        .calendar-popup {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            right: 0;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            box-shadow: var(--shadow-lg);
+            z-index: 100;
+            display: none;
+        }
+
+        .calendar-popup.show {
+            display: block;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-md);
+        }
+
+        .calendar-nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: var(--space-xs);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+        }
+
+        .calendar-nav-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .calendar-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .calendar-day-label {
+            text-align: center;
+            font-size: 10px;
+            color: var(--text-tertiary);
+            padding: var(--space-xs);
+            font-weight: 600;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-tertiary);
+        }
+
+        .calendar-day.has-data {
+            color: var(--text-secondary);
+            background: var(--bg-tertiary);
+        }
+
+        .calendar-day.has-data:hover {
+            background: var(--accent-primary-dim);
+            color: var(--accent-primary);
+        }
+
+        .calendar-day.selected {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+            font-weight: 600;
+        }
+
+        .calendar-day.today {
+            border: 1px solid var(--accent-primary);
+        }
+
+        .calendar-day.empty {
+            cursor: default;
+        }
+
+        .sidebar-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-md);
+        }
+
+        .sidebar-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 3px;
+        }
+
+        .sidebar-content::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
+        }
+
+        /* 树形结构 */
+        .date-tree {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-xs);
+        }
+
+        .tree-node {
+            user-select: none;
+        }
+
+        .tree-header {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: var(--font-mono);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .tree-header:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .tree-icon {
+            width: 14px;
+            height: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            color: var(--text-tertiary);
+            font-size: 8px;
+        }
+
+        .tree-node.expanded > .tree-header > .tree-icon {
+            transform: rotate(90deg);
+        }
+
+        .tree-label {
+            flex: 1;
+        }
+
+        .tree-count {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: var(--radius-sm);
+        }
+
+        .tree-children {
+            display: none;
+            padding-left: var(--space-md);
+        }
+
+        .tree-node.expanded > .tree-children {
+            display: block;
+            animation: slideDown 0.2s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .date-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.15s;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .date-item:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        .date-item.active {
+            background: var(--accent-primary-dim);
+            color: var(--accent-primary);
+        }
+
+        .sidebar-footer {
+            padding: var(--space-md);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* 中间主内容区 */
+        .main-content {
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .content-header {
+            padding: var(--space-lg) var(--space-xl);
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-shrink: 0;
         }
 
-        .header h1 {
-            font-size: 1.25em;
-            margin: 0;
+        .content-title {
+            font-size: 20px;
             font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .content-actions {
             display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .header p {
-            display: none;
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .header-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 13px;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .header-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-1px);
-        }
-
-        .controls {
-            padding: 16px 20px;
-            background: #fafbfc;
-            border-bottom: 1px solid #e8eaed;
-            flex-shrink: 0;
-        }
-
-        .date-selector {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 12px;
-            flex-wrap: wrap;
-        }
-
-        .date-selector label {
-            font-weight: 600;
-            color: #333;
-            font-size: 14px;
-        }
-
-        .date-selector select {
-            padding: 8px 12px;
-            border: 1px solid #dfe1e5;
-            border-radius: 6px;
-            font-size: 14px;
-            min-width: 180px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .date-selector select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            font-size: 14px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.2s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-        }
-
-        .btn-success {
-            background: #28a745;
-            color: white;
-        }
-
-        .btn-success:hover {
-            background: #218838;
-        }
-
-        .btn-danger {
-            background: #dc3545;
-            color: white;
-        }
-
-        .btn-danger:hover {
-            background: #c82333;
+            gap: var(--space-sm);
         }
 
         .search-box {
             position: relative;
-            margin-bottom: 12px;
+            margin: 0 var(--space-xl) var(--space-md);
         }
 
         .search-box input {
             width: 100%;
-            padding: 10px 36px 10px 14px;
-            border: 1px solid #dfe1e5;
-            border-radius: 6px;
-            font-size: 14px;
+            padding: var(--space-sm) var(--space-md) var(--space-sm) 32px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 13px;
             transition: all 0.2s;
         }
 
         .search-box input:focus {
             outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            border-color: var(--accent-primary);
+            background: var(--bg-tertiary);
+            box-shadow:
+                0 0 0 3px var(--accent-primary-dim),
+                0 0 20px rgba(0, 245, 212, 0.15);
         }
 
-        .stats {
-            display: flex;
-            gap: 12px;
-            margin-top: 12px;
-            padding: 12px;
-            background: white;
-            border-radius: 6px;
-            border: 1px solid #e8eaed;
-        }
-
-        .stat-item {
-            flex: 1;
-            text-align: center;
-            padding: 0 4px;
-        }
-
-        .stat-value {
-            font-size: 1.35em;
-            font-weight: 700;
-            color: #667eea;
-            line-height: 1.2;
-        }
-
-        .stat-label {
-            font-size: 0.8em;
-            color: #5f6368;
-            margin-top: 4px;
+        .search-icon {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-tertiary);
+            font-size: 14px;
         }
 
         .items-container {
-            padding: 20px;
-            overflow-y: auto;
             flex: 1;
+            overflow-y: auto;
+            padding: var(--space-lg) var(--space-xl);
         }
 
-        .items-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .items-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .items-container::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        .items-container::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 4px;
+        }
+
+        .items-container::-webkit-scrollbar-thumb:hover {
+            background: var(--border-strong);
+        }
+
+        .items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-md);
         }
 
         .item-card {
-            border: 1px solid #e8eaed;
-            border-radius: 8px;
-            padding: 12px 14px;
-            background: white;
-            transition: all 0.2s;
+            background: linear-gradient(145deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
             cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                0 1px 3px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .item-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            opacity: 0;
+            transition: opacity 0.3s;
         }
 
         .item-card:hover {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            border-color: #667eea;
+            border-color: var(--border-strong);
+            transform: translateY(-2px);
+            box-shadow:
+                0 8px 16px rgba(0, 0, 0, 0.3),
+                0 0 24px rgba(0, 245, 212, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        .item-card:hover::before {
+            opacity: 1;
         }
 
         .item-card.checked {
-            background: #f0fff4;
-            border-color: #28a745;
+            background: var(--success-dim);
+            border-color: rgba(34, 197, 94, 0.3);
         }
 
         .item-header {
             display: flex;
-            align-items: center;
-            gap: 12px;
+            align-items: flex-start;
+            gap: var(--space-md);
         }
 
         .checkbox {
-            width: 24px;
-            height: 24px;
-            border: 2px solid #667eea;
-            border-radius: 6px;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-default);
+            border-radius: var(--radius-sm);
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
             flex-shrink: 0;
+            margin-top: 1px;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
         }
 
         .checkbox.checked {
-            background: #28a745;
-            border-color: #28a745;
+            background: var(--success);
+            border-color: var(--success);
+            box-shadow:
+                0 0 12px rgba(34, 197, 94, 0.4),
+                inset 0 1px 2px rgba(0, 0, 0, 0.2);
         }
 
         .checkbox.checked::after {
-            content: "✓";
-            color: white;
-            font-size: 16px;
-            font-weight: bold;
+            content: '✓';
+            color: var(--bg-primary);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
         }
 
         .item-title {
-            flex: 1;
             font-weight: 600;
-            font-size: 1.05em;
-            color: #333;
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+            line-height: 1.4;
         }
 
         .item-card.checked .item-title {
-            color: #28a745;
+            color: var(--success);
             text-decoration: line-through;
         }
 
         .item-details {
-            margin-top: 8px;
-            padding-left: 36px;
-            color: #5f6368;
-            font-size: 0.9em;
+            color: var(--text-tertiary);
+            font-size: 12px;
             line-height: 1.6;
             white-space: pre-line;
         }
 
-        .no-items {
+        .item-note {
+            margin-top: var(--space-sm);
+            padding: var(--space-sm);
+            background: var(--warning);
+            color: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: var(--space-xs);
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: var(--space-xs);
+            border-radius: var(--radius-sm);
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        /* 右侧统计面板 */
+        .stats-panel {
+            background: linear-gradient(180deg, var(--bg-secondary), var(--bg-tertiary));
+            border-left: 1px solid var(--border-default);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .panel-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-tertiary);
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-lg);
+        }
+
+        .panel-content::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .panel-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .panel-content::-webkit-scrollbar-thumb {
+            background: var(--border-default);
+            border-radius: 3px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, var(--bg-tertiary), var(--bg-elevated));
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            padding: var(--space-lg);
+            margin-bottom: var(--space-md);
+            box-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            line-height: 1;
+            margin-bottom: var(--space-sm);
+            text-shadow: 0 0 24px rgba(0, 245, 212, 0.3);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-md);
+            margin-bottom: var(--space-lg);
+        }
+
+        .stat-item {
+            background: linear-gradient(145deg, var(--bg-tertiary), var(--bg-elevated));
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-md);
             text-align: center;
-            padding: 40px 20px;
-            color: #9aa0a6;
+            box-shadow:
+                0 1px 4px rgba(0, 0, 0, 0.15),
+                inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            transition: all 0.2s;
         }
 
-        .no-items::before {
-            content: "📋";
-            display: block;
-            font-size: 3em;
-            margin-bottom: 16px;
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow:
+                0 4px 8px rgba(0, 0, 0, 0.2),
+                inset 0 1px 0 rgba(255, 255, 255, 0.05);
         }
 
+        .stat-item-value {
+            font-family: var(--font-mono);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stat-item-label {
+            font-size: 10px;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: var(--space-xs);
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            margin-top: var(--space-sm);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: var(--radius-sm);
+            transition: width 0.3s;
+            box-shadow: 0 0 12px rgba(0, 245, 212, 0.5);
+        }
+
+        .panel-footer {
+            padding: var(--space-lg);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: var(--space-sm) var(--space-lg);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            font-weight: 500;
+            font-family: var(--font-display);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-sm);
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .btn:hover {
+            background: var(--bg-elevated);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            border: none;
+            color: var(--bg-primary);
+            font-weight: 600;
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 0 30px rgba(0, 245, 212, 0.5);
+            transform: translateY(-1px);
+        }
+
+        .btn-success {
+            background: var(--success);
+            border: none;
+            color: var(--bg-primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            border: none;
+            color: var(--bg-primary);
+        }
+
+        .btn-sm {
+            padding: var(--space-xs) var(--space-md);
+            font-size: 12px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: var(--space-lg);
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .empty-state-description {
+            font-size: 13px;
+            color: var(--text-tertiary);
+            line-height: 1.6;
+        }
+
+        /* 加载状态 */
         .loading {
             text-align: center;
             padding: 40px;
-            color: #667eea;
-            font-size: 1.2em;
+            color: var(--text-tertiary);
+            font-size: 14px;
         }
 
+        /* 提示消息 */
         .toast {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: #323232;
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            padding: var(--space-md) var(--space-lg);
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
             z-index: 1000;
-            animation: slideIn 0.3s;
-            font-size: 14px;
+            animation: slideIn 0.3s ease-out;
+            font-size: 13px;
+            color: var(--text-primary);
         }
 
         @keyframes slideIn {
@@ -334,343 +913,355 @@
             }
         }
 
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* 模态框 */
         .modal {
             position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(8px);
             display: flex;
             align-items: center;
             justify-content: center;
             z-index: 999;
+            padding: var(--space-lg);
         }
 
         .modal-content {
-            background: white;
-            padding: 24px;
-            border-radius: 12px;
+            background: linear-gradient(145deg, var(--bg-secondary), var(--bg-tertiary));
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-xl);
             max-width: 500px;
-            width: 90%;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
-        }
-
-        .modal-content h3 {
-            margin-bottom: 20px;
-            color: #202124;
-            font-size: 1.25em;
-        }
-
-        .modal-content textarea {
-            width: 100%;
-            min-height: 150px;
-            padding: 12px;
-            border: 1px solid #dfe1e5;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: monospace;
-            resize: vertical;
-            margin-bottom: 15px;
-        }
-
-        .modal-content textarea:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .modal-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: flex-end;
-        }
-
-        /* 导出模态框样式 */
-        .export-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 20px;
-        }
-
-        .export-modal-content {
-            background: white;
-            padding: 24px;
-            border-radius: 12px;
-            max-width: 900px;
             width: 100%;
             max-height: 90vh;
+            overflow: hidden;
             display: flex;
             flex-direction: column;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            box-shadow:
+                0 16px 48px rgba(0, 0, 0, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.05);
+            animation: modalSlideIn 0.3s ease-out;
         }
 
-        .export-modal-header {
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-header {
+            padding: var(--space-lg) var(--space-xl);
+            border-bottom: 1px solid var(--border-subtle);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 12px;
-            border-bottom: 2px solid #667eea;
         }
 
-        .export-modal-header h3 {
-            color: #202124;
-            font-size: 1.35em;
+        .modal-title {
+            font-size: 16px;
             font-weight: 600;
-            margin: 0;
+            color: var(--text-primary);
         }
 
-        .export-modal-close {
+        .modal-close {
             background: none;
             border: none;
-            font-size: 28px;
-            color: #999;
+            font-size: 24px;
+            color: var(--text-tertiary);
             cursor: pointer;
             padding: 0;
-            width: 32px;
-            height: 32px;
+            width: 28px;
+            height: 28px;
             display: flex;
             align-items: center;
             justify-content: center;
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             transition: all 0.2s;
         }
 
-        .export-modal-close:hover {
-            background: #f0f0f0;
-            color: #333;
+        .modal-close:hover {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
         }
 
-        .export-modal-body {
+        .modal-body {
             flex: 1;
             overflow-y: auto;
-            margin-bottom: 16px;
+            padding: var(--space-xl);
         }
 
-        .export-content {
-            background: #f8f9fa;
-            border: 1px solid #e8eaed;
-            border-radius: 8px;
-            padding: 18px;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            font-size: 15px;
-            line-height: 1.7;
+        .modal-footer {
+            padding: var(--space-lg) var(--space-xl);
+            border-top: 1px solid var(--border-subtle);
+            display: flex;
+            gap: var(--space-md);
+            justify-content: flex-end;
+        }
+
+        /* 表单元素 */
+        .form-group {
+            margin-bottom: var(--space-lg);
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: var(--space-sm);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .form-input,
+        .form-textarea {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .form-input:focus,
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px var(--accent-primary-dim);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+            font-family: var(--font-mono);
+        }
+
+        /* 导出模态框 */
+        .export-modal-content {
+            max-width: 700px;
+        }
+
+        .export-preview {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-default);
+            border-radius: var(--radius-md);
+            padding: var(--space-lg);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            line-height: 1.8;
             white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
         }
 
-        .export-content::-webkit-scrollbar {
+        .export-preview::-webkit-scrollbar {
             width: 6px;
         }
 
-        .export-content::-webkit-scrollbar-track {
-            background: #f1f1f1;
+        .export-preview::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
         }
 
-        .export-content::-webkit-scrollbar-thumb {
-            background: #ccc;
+        .export-preview::-webkit-scrollbar-thumb {
+            background: var(--border-default);
             border-radius: 3px;
         }
 
-        .export-content::-webkit-scrollbar-thumb:hover {
-            background: #999;
-        }
-
-        .export-title {
-            font-size: 18px;
-            font-weight: 700;
-            color: #333;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #667eea;
-        }
-
-        .export-item {
-            padding: 12px 0;
-            margin-bottom: 8px;
-        }
-
-        .export-item-number {
-            color: #28a745;
-            font-weight: 700;
-            margin-right: 8px;
-            font-size: 18px;
-        }
-
-        .export-item-title {
-            font-weight: 600;
-            color: #333;
-            font-size: 17px;
-        }
-
-        .export-item-details {
-            padding-left: 28px;
-            margin-top: 8px;
-            color: #555;
-            font-size: 15px;
-            line-height: 1.8;
-        }
-
-        .export-item-details-line {
-            padding: 3px 0;
-        }
-
-        /* 编辑备注模态框 */
-        .edit-modal-content {
-            max-width: 600px;
-        }
-
-        .edit-modal-content h3 {
-            margin-bottom: 20px;
-            color: #202124;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 600;
-            color: #202124;
-            font-size: 14px;
-        }
-
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #dfe1e5;
-            border-radius: 6px;
-            font-size: 14px;
-            font-family: inherit;
-        }
-
-        .form-group textarea {
-            min-height: 80px;
-            resize: vertical;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .note-badge {
-            display: inline-block;
-            background: #fff3cd;
-            color: #856404;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 12px;
-            margin-left: 8px;
-            cursor: pointer;
-        }
-
-        .note-badge:hover {
-            background: #ffe69c;
-        }
-
-        .hidden {
-            display: none;
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 0;
+        /* 移动端适配 */
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
             }
 
-            .container {
-                margin: 0;
-                border-radius: 0;
-                height: 100vh;
-            }
-
-            .header {
-                padding: 10px 16px;
-            }
-
-            .header h1 {
-                font-size: 1em;
-            }
-
-            .header-actions {
-                gap: 6px;
-            }
-
-            .header-btn {
-                padding: 5px 10px;
-                font-size: 12px;
-            }
-
-            .header-btn span {
+            .sidebar,
+            .stats-panel {
                 display: none;
             }
 
-            .controls, .items-container {
-                padding: 16px;
+            .navbar {
+                padding: 0 var(--space-md);
             }
 
-            .date-selector {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 8px;
+            .content-header {
+                padding: var(--space-md) var(--space-lg);
             }
 
-            .date-selector select {
-                width: 100%;
+            .items-container {
+                padding: var(--space-md) var(--space-lg);
             }
 
-            .stats {
-                flex-wrap: wrap;
-                gap: 8px;
+            .search-box {
+                margin: 0 var(--space-lg) var(--space-md);
+            }
+        }
+
+        /* 移动端菜单切换 */
+        @media (max-width: 1024px) {
+            .sidebar.mobile-open {
+                display: flex;
+                position: fixed;
+                top: 52px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 100;
             }
 
-            .stat-item {
-                min-width: calc(50% - 4px);
+            .stats-panel.mobile-open {
+                display: flex;
+                position: fixed;
+                top: 52px;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                z-index: 100;
             }
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none !important;
         }
     </style>
 </head>
 <body>
     <div id="app">
-        <div class="container">
-            <div class="header">
-                <h1>📋 发票项目勾选工具</h1>
-                <div class="header-actions">
-                    <button class="header-btn" @click="showCreateModal = true" v-if="dates.length > 0">+ 新建</button>
-                    <button class="header-btn" @click="exportUnchecked" v-if="selectedDate">📤 导出</button>
-                    <button class="header-btn" @click="loadDates">🔄 刷新</button>
-                </div>
+        <!-- 顶部导航 -->
+        <nav class="navbar">
+            <div class="logo">
+                <div class="logo-icon">📋</div>
+                <span>INVOICE // MANAGER</span>
             </div>
+            <div class="nav-actions">
+                <button class="btn btn-sm" @click="showCreateModal = true" v-if="dates.length > 0">
+                    + 新建
+                </button>
+                <button class="btn btn-sm btn-primary" @click="exportUnchecked" v-if="selectedDate">
+                    📤 导出
+                </button>
+            </div>
+        </nav>
 
-            <div class="controls">
-                <!-- 日期选择 -->
-                <div class="date-selector">
-                    <label>选择日期：</label>
-                    <select v-model="selectedDate" @change="loadInvoice">
-                        <option value="">-- 请选择日期 --</option>
-                        <option v-for="date in dates" :key="date" :value="date">
-                            {{ date }}
-                        </option>
-                    </select>
-                    <button class="btn btn-primary" @click="showCreateModal = true">+ 新建日期</button>
-                    <button v-if="selectedDate" class="btn btn-danger" @click="deleteDate">删除日期</button>
+        <!-- 主布局 -->
+        <div class="main-layout">
+            <!-- 左侧边栏 -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="sidebar-title">选择日期</div>
+                    <div class="calendar-wrapper">
+                        <input
+                            type="text"
+                            class="calendar-input"
+                            :value="selectedDate || '点击选择日期'"
+                            readonly
+                            @click="toggleCalendar">
+                        <div class="calendar-popup" :class="{ show: showCalendar }">
+                            <div class="calendar-header">
+                                <button class="calendar-nav-btn" @click="prevMonth">◀</button>
+                                <div class="calendar-title">{{ calendarTitle }}</div>
+                                <div style="display: flex; gap: 4px;">
+                                    <button class="calendar-nav-btn" @click="goToToday" style="font-size: 10px; padding: 4px 8px;">今天</button>
+                                    <button class="calendar-nav-btn" @click="nextMonth">▶</button>
+                                </div>
+                            </div>
+                            <div class="calendar-grid">
+                                <div class="calendar-day-label">日</div>
+                                <div class="calendar-day-label">一</div>
+                                <div class="calendar-day-label">二</div>
+                                <div class="calendar-day-label">三</div>
+                                <div class="calendar-day-label">四</div>
+                                <div class="calendar-day-label">五</div>
+                                <div class="calendar-day-label">六</div>
+                                <template v-for="(week, weekIndex) in calendarDays" :key="'week-' + weekIndex">
+                                    <div
+                                        v-for="(day, dayIndex) in week"
+                                        :key="'day-' + weekIndex + '-' + dayIndex"
+                                        class="calendar-day"
+                                        :class="{
+                                            'has-data': day.hasData,
+                                            'selected': day.selected,
+                                            'today': day.isToday,
+                                            'empty': !day.date
+                                        }"
+                                        @click="selectCalendarDate(day)">
+                                        {{ day.date ? day.date.getDate() : '' }}
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- 搜索框 -->
-                <div class="search-box">
+                <div class="sidebar-content">
+                    <div class="date-tree">
+                        <div
+                            v-for="(yearData, year) in groupedDates"
+                            :key="year"
+                            class="tree-node"
+                            :class="{ expanded: expandedYears.has(year) }">
+                            <div class="tree-header" @click="toggleYear(year)">
+                                <span class="tree-icon">▶</span>
+                                <span class="tree-label">{{ year }}</span>
+                                <span class="tree-count">{{ yearData.count }}</span>
+                            </div>
+                            <div class="tree-children">
+                                <div
+                                    v-for="(monthData, month) in yearData.months"
+                                    :key="year + '-' + month"
+                                    class="tree-node"
+                                    :class="{ expanded: expandedMonths.has(year + '-' + month) }">
+                                    <div class="tree-header" @click="toggleMonth(year, month)">
+                                        <span class="tree-icon">▶</span>
+                                        <span class="tree-label">{{ month }}月</span>
+                                        <span class="tree-count">{{ monthData.count }}</span>
+                                    </div>
+                                    <div class="tree-children">
+                                        <div
+                                            v-for="date in monthData.dates"
+                                            :key="date"
+                                            class="date-item"
+                                            :class="{ active: selectedDate === date }"
+                                            @click="selectDate(date)">
+                                            <span>{{ formatDateShort(date) }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <button class="btn btn-sm btn-danger" @click="deleteDate" v-if="selectedDate" style="width: 100%;">
+                        🗑 删除日期
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 中间主内容区 -->
+            <main class="main-content">
+                <div class="content-header">
+                    <h1 class="content-title">{{ selectedDate ? selectedDate : '请选择日期' }}</h1>
+                    <div class="content-actions">
+                        <button class="btn btn-sm" @click="loadDates">🔄 刷新</button>
+                    </div>
+                </div>
+
+                <div class="search-box" v-if="selectedDate">
+                    <span class="search-icon">🔍</span>
                     <input
                         type="text"
                         v-model="searchQuery"
@@ -678,151 +1269,163 @@
                         @input="filterItems">
                 </div>
 
-                <!-- 统计信息 -->
-                <div class="stats">
-                    <div class="stat-item">
-                        <div class="stat-value">{{ stats.total }}</div>
-                        <div class="stat-label">总项目</div>
+                <div class="items-container">
+                    <div v-if="loading" class="loading">加载中...</div>
+
+                    <div v-else-if="!selectedDate" class="empty-state">
+                        <div class="empty-state-icon">📅</div>
+                        <div class="empty-state-title">未选择日期</div>
+                        <div class="empty-state-description">请从左侧选择一个日期，或创建新的日期数据</div>
                     </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{{ stats.checked }}</div>
-                        <div class="stat-label">已完成</div>
+
+                    <div v-else-if="filteredItems.length === 0" class="empty-state">
+                        <div class="empty-state-icon">{{ searchQuery ? '🔍' : '📋' }}</div>
+                        <div class="empty-state-title">{{ searchQuery ? '未找到匹配项目' : '暂无数据' }}</div>
+                        <div class="empty-state-description">{{ searchQuery ? '尝试其他关键词' : '点击"新建"按钮添加项目' }}</div>
                     </div>
-                    <div class="stat-item">
-                        <div class="stat-value">{{ stats.unchecked }}</div>
-                        <div class="stat-label">未完成</div>
+
+                    <div v-else class="items-grid">
+                        <div
+                            v-for="item in filteredItems"
+                            :key="item.id"
+                            class="item-card"
+                            :class="{ checked: item.checked }"
+                            @click="toggleItem(item)">
+                            <div class="item-header">
+                                <div class="checkbox" :class="{ checked: item.checked }"></div>
+                                <div class="item-content">
+                                    <div class="item-title">{{ item.title }}</div>
+                                    <div v-if="item.details" class="item-details">{{ item.details }}</div>
+                                    <div v-if="item.note" class="item-note">📝 {{ item.note }}</div>
+                                </div>
+                                <div class="item-actions" @click.stop>
+                                    <button class="icon-btn" @click="openEditModal(item)">✏️</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="stat-item">
+                </div>
+            </main>
+
+            <!-- 右侧统计面板 -->
+            <aside class="stats-panel">
+                <div class="panel-header">
+                    <div class="panel-title">统计信息</div>
+                </div>
+                <div class="panel-content">
+                    <div class="stat-card">
                         <div class="stat-value">{{ stats.progress }}%</div>
                         <div class="stat-label">完成进度</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="{ width: stats.progress + '%' }"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-grid">
+                        <div class="stat-item">
+                            <div class="stat-item-value">{{ stats.total }}</div>
+                            <div class="stat-item-label">总项目</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">{{ stats.checked }}</div>
+                            <div class="stat-item-label">已完成</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">{{ stats.unchecked }}</div>
+                            <div class="stat-item-label">未完成</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item-value">{{ dates.length }}</div>
+                            <div class="stat-item-label">总日期</div>
+                        </div>
                     </div>
                 </div>
 
-                <!-- 操作按钮 -->
-                <div style="margin-top: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-                    <button class="btn btn-success" @click="exportUnchecked" :disabled="!selectedDate">
+                <div class="panel-footer">
+                    <button class="btn btn-success" @click="exportUnchecked" :disabled="!selectedDate" style="width: 100%;">
                         📤 导出未完成项目
                     </button>
-                    <button class="btn btn-primary" @click="loadDates">
-                        🔄 刷新日期列表
-                    </button>
                 </div>
-            </div>
+            </aside>
+        </div>
 
-            <!-- 项目列表 -->
-            <div class="items-container">
-                <div v-if="loading" class="loading">加载中...</div>
-
-                <div v-else-if="!selectedDate" class="no-items">
-                    请选择一个日期开始使用<br>
-                    或点击"新建日期"创建新的数据
+        <!-- 创建日期模态框 -->
+        <div v-if="showCreateModal" class="modal" @click.self="showCreateModal = false">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">创建新日期</h3>
+                    <button class="modal-close" @click="showCreateModal = false">&times;</button>
                 </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">选择日期</label>
+                        <input
+                            type="date"
+                            v-model="newDate"
+                            class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">发票项目（每行一个项目，用空行分隔不同项目）</label>
+                        <textarea
+                            v-model="newContent"
+                            class="form-textarea"
+                            placeholder="例如：
+梦蒂莎送卓越
+黄米颗粒做26米
 
-                <div v-else-if="filteredItems.length === 0" class="no-items">
-                    {{ searchQuery ? '没有找到匹配的项目' : '该日期暂无数据' }}
-                </div>
-
-                <div v-else class="items-list">
-                    <div
-                        v-for="item in filteredItems"
-                        :key="item.id"
-                        class="item-card"
-                        :class="{ checked: item.checked }"
-                        @click="toggleItem(item)">
-                        <div class="item-header">
-                            <div class="checkbox" :class="{ checked: item.checked }"></div>
-                            <div class="item-title">
-                                {{ item.title }}
-                                <span v-if="item.note" class="note-badge" @click.stop="openEditModal(item)">📝 备注</span>
-                            </div>
-                            <button class="btn" style="padding: 4px 10px; font-size: 12px;" @click.stop="openEditModal(item)">✏️</button>
-                        </div>
-                        <div v-if="item.details" class="item-details">{{ item.details }}</div>
-                        <div v-if="item.note" class="item-details" style="color: #856404; background: #fff3cd; padding: 8px; border-radius: 4px; margin-top: 8px;">
-                            <strong>备注：</strong>{{ item.note }}
-                        </div>
+菲雨公主送创鑫
+0.7咖啡植绒2件"></textarea>
                     </div>
                 </div>
-            </div>
-
-            <!-- 导出模态框 -->
-            <div v-if="exportContent" class="export-modal" @click.self="exportContent = ''">
-                <div class="export-modal-content">
-                    <div class="export-modal-header">
-                        <h3>📤 导出结果</h3>
-                        <button class="export-modal-close" @click="exportContent = ''">&times;</button>
-                    </div>
-                    <div class="export-modal-body">
-                        <div class="export-content" v-html="formatExportContent(exportContent)"></div>
-                    </div>
-                    <div style="display: flex; gap: 10px; justify-content: flex-end; padding-top: 15px; border-top: 1px solid #e0e0e0;">
-                        <button class="btn btn-primary" @click="copyExport">📋 复制</button>
-                        <button class="btn btn-success" @click="downloadExport">💾 下载</button>
-                    </div>
+                <div class="modal-footer">
+                    <button class="btn" @click="showCreateModal = false">取消</button>
+                    <button class="btn btn-primary" @click="createDate">创建</button>
                 </div>
             </div>
         </div>
 
-        <!-- 编辑备注模态框 -->
+        <!-- 编辑项目模态框 -->
         <div v-if="showEditModal" class="modal" @click.self="closeEditModal">
-            <div class="modal-content edit-modal-content">
-                <h3>✏️ 编辑项目</h3>
-                <div class="form-group">
-                    <label>标题：</label>
-                    <input type="text" v-model="editingItem.title" placeholder="项目标题">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">编辑项目</h3>
+                    <button class="modal-close" @click="closeEditModal">&times;</button>
                 </div>
-                <div class="form-group">
-                    <label>详情：</label>
-                    <textarea v-model="editingItem.details" placeholder="项目详情"></textarea>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="form-label">标题</label>
+                        <input type="text" v-model="editingItem.title" class="form-input" placeholder="项目标题">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">详情</label>
+                        <textarea v-model="editingItem.details" class="form-textarea" placeholder="项目详情"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">备注</label>
+                        <textarea v-model="editingItem.note" class="form-textarea" placeholder="添加备注（可选）"></textarea>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>备注：</label>
-                    <textarea v-model="editingItem.note" placeholder="添加备注（可选）"></textarea>
-                </div>
-                <div class="modal-buttons">
+                <div class="modal-footer">
                     <button class="btn" @click="closeEditModal">取消</button>
                     <button class="btn btn-primary" @click="saveItemEdit">保存</button>
                 </div>
             </div>
         </div>
 
-        <!-- 创建日期模态框 -->
-        <div v-if="showCreateModal" class="modal" @click.self="showCreateModal = false">
-            <div class="modal-content">
-                <h3>创建新日期</h3>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">选择日期：</label>
-                    <input
-                        type="date"
-                        v-model="newDate"
-                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        <!-- 导出模态框 -->
+        <div v-if="exportContent" class="modal" @click.self="exportContent = ''">
+            <div class="modal-content export-modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">📤 导出结果</h3>
+                    <button class="modal-close" @click="exportContent = ''">&times;</button>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">导入文件：</label>
-                    <input
-                        type="file"
-                        ref="fileInput"
-                        @change="handleFileImport"
-                        accept=".md,.txt"
-                        style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px;">
-                    <div style="margin-top: 5px; font-size: 12px; color: #666;">
-                        支持 .md 和 .txt 格式文件
-                    </div>
+                <div class="modal-body">
+                    <div class="export-preview">{{ exportContent }}</div>
                 </div>
-                <div style="margin-bottom: 15px;">
-                    <label style="display: block; margin-bottom: 8px; font-weight: 600;">发票项目（每行一个项目，用空行分隔不同项目）：</label>
-                    <textarea
-                        v-model="newContent"
-                        placeholder="例如：
-梦蒂莎送卓越
-黄米颗粒做26米
-
-菲雨公主送创鑫
-0.7咖啡植绒2件"></textarea>
-                </div>
-                <div class="modal-buttons">
-                    <button class="btn" @click="showCreateModal = false">取消</button>
-                    <button class="btn btn-primary" @click="createDate">创建</button>
+                <div class="modal-footer">
+                    <button class="btn" @click="exportContent = ''">关闭</button>
+                    <button class="btn btn-primary" @click="copyExport">📋 复制</button>
+                    <button class="btn btn-success" @click="downloadExport">💾 下载</button>
                 </div>
             </div>
         </div>
@@ -844,18 +1447,24 @@
                     searchQuery: '',
                     loading: false,
                     showCreateModal: false,
+                    showEditModal: false,
                     newDate: this.getTodayDate(),
                     newContent: '',
                     exportContent: '',
                     toastMessage: '',
                     saveTimeout: null,
-                    showEditModal: false,
                     editingItem: {
                         id: null,
                         title: '',
                         details: '',
                         note: ''
-                    }
+                    },
+                    // 日历相关
+                    showCalendar: false,
+                    calendarMonth: new Date(),
+                    // 树形结构展开状态
+                    expandedYears: new Set(),
+                    expandedMonths: new Set()
                 };
             },
             computed: {
@@ -868,23 +1477,204 @@
                         unchecked: total - checked,
                         progress: total > 0 ? Math.round((checked / total) * 100) : 0
                     };
+                },
+                // 是否所有年份都已展开
+                allYearsExpanded() {
+                    return Object.keys(this.groupedDates).length > 0 &&
+                           Object.keys(this.groupedDates).every(year => this.expandedYears.has(Number(year)));
+                },
+                // 按年月分组的日期
+                groupedDates() {
+                    const grouped = {};
+                    const today = new Date();
+                    const currentYear = today.getFullYear();
+                    const currentMonth = today.getMonth() + 1;
+
+                    this.dates.forEach(date => {
+                        const [year, month, day] = date.split('-').map(Number);
+                        if (!grouped[year]) {
+                            grouped[year] = {
+                                months: {},
+                                count: 0
+                            };
+                        }
+                        if (!grouped[year].months[month]) {
+                            grouped[year].months[month] = {
+                                dates: [],
+                                count: 0
+                            };
+                        }
+                        grouped[year].months[month].dates.push(date);
+                        grouped[year].months[month].count++;
+                        grouped[year].count++;
+                    });
+
+                    // 自动展开当前年月
+                    if (grouped[currentYear]) {
+                        this.expandedYears.add(currentYear);
+                        if (grouped[currentYear].months[currentMonth]) {
+                            this.expandedMonths.add(currentYear + '-' + currentMonth);
+                        }
+                    }
+
+                    return grouped;
+                },
+                // 日历标题
+                calendarTitle() {
+                    const year = this.calendarMonth.getFullYear();
+                    const month = this.calendarMonth.getMonth() + 1;
+                    return `${year}年 ${month}月`;
+                },
+                // 日历日期数据
+                calendarDays() {
+                    const year = this.calendarMonth.getFullYear();
+                    const month = this.calendarMonth.getMonth();
+                    const firstDay = new Date(year, month, 1);
+                    const lastDay = new Date(year, month + 1, 0);
+                    const today = new Date();
+
+                    const days = [];
+                    let week = [];
+
+                    // 填充月初空白
+                    for (let i = 0; i < firstDay.getDay(); i++) {
+                        week.push({ date: null, hasData: false, selected: false, isToday: false });
+                    }
+
+                    // 填充日期
+                    for (let day = 1; day <= lastDay.getDate(); day++) {
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        const hasData = this.dates.includes(dateStr);
+                        const isSelected = this.selectedDate === dateStr;
+                        const isToday =
+                            today.getFullYear() === year &&
+                            today.getMonth() === month &&
+                            today.getDate() === day;
+
+                        week.push({
+                            date: new Date(year, month, day),
+                            dateStr,
+                            hasData,
+                            selected: isSelected,
+                            isToday
+                        });
+
+                        if (week.length === 7) {
+                            days.push(week);
+                            week = [];
+                        }
+                    }
+
+                    // 填充月末空白
+                    if (week.length > 0) {
+                        while (week.length < 7) {
+                            week.push({ date: null, hasData: false, selected: false, isToday: false });
+                        }
+                        days.push(week);
+                    }
+
+                    return days;
                 }
             },
             mounted() {
                 this.loadDates();
+                // 点击外部关闭日历
+                document.addEventListener('click', this.handleClickOutside);
+            },
+            beforeUnmount() {
+                document.removeEventListener('click', this.handleClickOutside);
             },
             methods: {
                 getTodayDate() {
                     return new Date().toISOString().split('T')[0];
                 },
+                selectDate(date) {
+                    this.selectedDate = date;
+                    this.loadInvoice();
+                },
+                // 格式化日期显示（短格式）
+                formatDateShort(date) {
+                    const [year, month, day] = date.split('-');
+                    return `${month}/${day}`;
+                },
+                // 展开/收起所有年份
+                toggleAllYears() {
+                    if (this.allYearsExpanded) {
+                        // 收起所有
+                        this.expandedYears.clear();
+                        this.expandedMonths.clear();
+                    } else {
+                        // 展开所有
+                        Object.keys(this.groupedDates).forEach(year => {
+                            this.expandedYears.add(Number(year));
+                            Object.keys(this.groupedDates[year].months).forEach(month => {
+                                this.expandedMonths.add(year + '-' + month);
+                            });
+                        });
+                    }
+                },
+                // 切换年份展开
+                toggleYear(year) {
+                    if (this.expandedYears.has(year)) {
+                        this.expandedYears.delete(year);
+                    } else {
+                        this.expandedYears.add(year);
+                    }
+                },
+                // 切换月份展开
+                toggleMonth(year, month) {
+                    const key = year + '-' + month;
+                    if (this.expandedMonths.has(key)) {
+                        this.expandedMonths.delete(key);
+                    } else {
+                        this.expandedMonths.add(key);
+                    }
+                },
+                // 切换日历显示
+                toggleCalendar() {
+                    this.showCalendar = !this.showCalendar;
+                },
+                // 关闭日历
+                closeCalendar() {
+                    this.showCalendar = false;
+                },
+                // 点击外部关闭日历
+                handleClickOutside(event) {
+                    if (!event.target.closest('.calendar-wrapper')) {
+                        this.closeCalendar();
+                    }
+                },
+                // 上一月
+                prevMonth() {
+                    const newDate = new Date(this.calendarMonth);
+                    newDate.setMonth(newDate.getMonth() - 1);
+                    this.calendarMonth = newDate;
+                },
+                // 下一月
+                nextMonth() {
+                    const newDate = new Date(this.calendarMonth);
+                    newDate.setMonth(newDate.getMonth() + 1);
+                    this.calendarMonth = newDate;
+                },
+                // 回到今天
+                goToToday() {
+                    this.calendarMonth = new Date();
+                },
+                // 选择日历日期
+                selectCalendarDate(day) {
+                    if (!day.date || !day.hasData) return;
+                    this.selectedDate = day.dateStr;
+                    this.loadInvoice();
+                    this.closeCalendar();
+                },
                 async loadDates() {
                     try {
                         const response = await fetch('/api/dates');
                         const data = await response.json();
-                        this.dates = data.dates;
-                        this.showToast('日期列表已刷新');
+                        this.dates = data.dates.sort().reverse();
+                        this.showToast('已刷新');
                     } catch (error) {
-                        this.showToast('加载日期列表失败: ' + error.message);
+                        this.showToast('加载失败: ' + error.message);
                     }
                 },
                 async loadInvoice() {
@@ -925,19 +1715,13 @@
                     const query = this.searchQuery.toLowerCase();
                     this.filteredItems = this.items.filter(item =>
                         item.title.toLowerCase().includes(query) ||
-                        item.details.toLowerCase().includes(query)
+                        (item.details && item.details.toLowerCase().includes(query)) ||
+                        (item.note && item.note.toLowerCase().includes(query))
                     );
                 },
                 async toggleItem(item) {
                     item.checked = !item.checked;
                     this.debouncedSave();
-                    // 保持焦点在搜索框
-                    this.$nextTick(() => {
-                        const searchInput = document.querySelector('.search-box input');
-                        if (searchInput) {
-                            searchInput.focus();
-                        }
-                    });
                 },
                 debouncedSave() {
                     clearTimeout(this.saveTimeout);
@@ -1024,100 +1808,71 @@
                     }
                 },
                 copyExport() {
-                    navigator.clipboard.writeText(this.exportContent).then(() => {
-                        this.showToast('已复制到剪贴板');
-                    }).catch(() => {
-                        this.showToast('复制失败');
-                    });
+                    // iOS兼容的复制方法
+                    const text = this.exportContent;
+
+                    // 尝试使用现代API
+                    if (navigator.clipboard && window.isSecureContext) {
+                        navigator.clipboard.writeText(text).then(() => {
+                            this.showToast('已复制到剪贴板');
+                        }).catch(() => {
+                            this.fallbackCopy(text);
+                        });
+                    } else {
+                        // 回退到传统方法
+                        this.fallbackCopy(text);
+                    }
+                },
+
+                fallbackCopy(text) {
+                    // 创建临时textarea元素
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    textarea.style.position = 'fixed';
+                    textarea.style.left = '-9999px';
+                    textarea.style.top = '0';
+                    textarea.style.readOnly = true;
+                    // iOS需要这些属性才能正确选中
+                    textarea.style.iOSReadOnly = true;
+                    textarea.setAttribute('readonly', '');
+
+                    document.body.appendChild(textarea);
+
+                    // iOS设备需要先聚焦再选中
+                    if (navigator.userAgent.match(/ipad|iphone/i)) {
+                        const range = document.createRange();
+                        range.selectNodeContents(textarea);
+                        const selection = window.getSelection();
+                        selection.removeAllRanges();
+                        selection.addRange(range);
+                        textarea.setSelectionRange(0, text.length);
+                    } else {
+                        textarea.select();
+                    }
+
+                    try {
+                        const successful = document.execCommand('copy');
+                        if (successful) {
+                            this.showToast('已复制到剪贴板');
+                        } else {
+                            this.showToast('复制失败，请手动复制');
+                        }
+                    } catch (err) {
+                        this.showToast('复制失败，请手动复制');
+                    }
+
+                    document.body.removeChild(textarea);
                 },
                 downloadExport() {
                     const blob = new Blob([this.exportContent], { type: 'text/plain;charset=utf-8' });
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `未完成发票项目_${this.selectedDate}.md`;
+                    a.download = `发票项目_${this.selectedDate}.md`;
                     document.body.appendChild(a);
                     a.click();
                     document.body.removeChild(a);
                     URL.revokeObjectURL(url);
-                },
-                handleFileImport(event) {
-                    const file = event.target.files[0];
-                    if (!file) return;
-
-                    const reader = new FileReader();
-                    reader.onload = (e) => {
-                        this.newContent = e.target.result;
-                        this.showToast('文件导入成功');
-                    };
-                    reader.onerror = () => {
-                        this.showToast('文件读取失败');
-                    };
-                    reader.readAsText(file, 'UTF-8');
-                },
-                formatExportContent(content) {
-                    const lines = content.split('\n');
-                    let html = '';
-                    let currentItem = null;
-
-                    for (let i = 0; i < lines.length; i++) {
-                        const line = lines[i];
-
-                        // 空行跳过
-                        if (!line.trim()) continue;
-
-                        // 标题 (# 开头)
-                        if (line.trim().startsWith('# ')) {
-                            html += '<div class="export-title">' + line.trim().substring(2) + '</div>';
-                            continue;
-                        }
-
-                        // 分隔线 - 直接跳过不显示
-                        if (line.match(/^=+$|^-+$/)) {
-                            continue;
-                        }
-
-                        // 编号行 (1. 标题)
-                        const match = line.match(/^(\d+)\.\s+(.+)$/);
-                        if (match) {
-                            // 先输出上一个项目的详情
-                            if (currentItem && currentItem.details.length > 0) {
-                                html += '<div class="export-item-details">' +
-                                        currentItem.details.map(d =>
-                                            `<div class="export-item-details-line">${d}</div>`
-                                        ).join('') +
-                                        '</div>';
-                            }
-
-                            // 开始新项目
-                            currentItem = {
-                                number: match[1],
-                                title: match[2],
-                                details: []
-                            };
-                            html += '<div class="export-item">' +
-                                    '<span class="export-item-number">' + match[1] + '.</span>' +
-                                    '<span class="export-item-title">' + match[2] + '</span>' +
-                                    '</div>';
-                            continue;
-                        }
-
-                        // 详情内容
-                        if (currentItem) {
-                            currentItem.details.push(line.trim());
-                        }
-                    }
-
-                    // 输出最后一个项目的详情
-                    if (currentItem && currentItem.details.length > 0) {
-                        html += '<div class="export-item-details">' +
-                                currentItem.details.map(d =>
-                                    `<div class="export-item-details-line">${d}</div>`
-                                ).join('') +
-                                '</div>';
-                    }
-
-                    return html;
                 },
                 openEditModal(item) {
                     this.editingItem = {
