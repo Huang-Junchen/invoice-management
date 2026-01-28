@@ -1357,6 +1357,7 @@
                 <div class="search-box" v-if="selectedDate">
                     <span class="search-icon">🔍</span>
                     <input
+                        ref="searchInput"
                         type="text"
                         v-model="searchQuery"
                         placeholder="输入关键词搜索项目..."
@@ -1855,6 +1856,12 @@
                 async toggleItem(item) {
                     item.checked = !item.checked;
                     this.debouncedSave();
+                    // 勾选后焦点回到搜索框，方便继续搜索
+                    this.$nextTick(() => {
+                        if (this.$refs.searchInput) {
+                            this.$refs.searchInput.focus();
+                        }
+                    });
                 },
                 debouncedSave() {
                     clearTimeout(this.saveTimeout);
