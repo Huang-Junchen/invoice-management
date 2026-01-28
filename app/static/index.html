@@ -82,8 +82,13 @@
             background: linear-gradient(135deg, #0f1116 0%, #0d0e12 50%, #10121a 100%);
             color: var(--text-primary);
             min-height: 100vh;
-            overflow: hidden;
+            overflow-x: hidden;
+            overflow-y: auto;
             line-height: 1.6;
+            /* 优化：防止Chrome渲染问题 */
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            text-rendering: optimizeSpeed;
         }
 
         /* 背景装饰 */
@@ -106,6 +111,8 @@
                 60px 60px;
             pointer-events: none;
             z-index: 0;
+            /* 优化：减少重绘 */
+            will-change: auto;
         }
 
         #app {
@@ -114,13 +121,14 @@
             height: 100vh;
             display: flex;
             flex-direction: column;
+            /* 优化：隔离渲染 */
+            contain: layout style;
         }
 
         /* 顶部导航 */
         .navbar {
             height: 56px;
-            background: rgba(13, 14, 18, 0.85);
-            backdrop-filter: blur(20px);
+            background: rgba(13, 14, 18, 0.95);
             border-bottom: 1px solid var(--border-default);
             display: flex;
             align-items: center;
@@ -218,7 +226,7 @@
             font-family: var(--font-mono);
             font-size: var(--font-size-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: border-color 0.2s, box-shadow 0.2s;
         }
 
         .calendar-input:focus {
@@ -243,7 +251,7 @@
 
         .calendar-popup.show {
             display: block;
-            animation: fadeIn 0.2s ease-out;
+            animation: fadeIn 0.15s ease-out;
         }
 
         .calendar-header {
@@ -260,7 +268,7 @@
             cursor: pointer;
             padding: var(--space-xs);
             border-radius: var(--radius-sm);
-            transition: all 0.2s;
+            transition: color 0.2s, background-color 0.2s;
         }
 
         .calendar-nav-btn:hover {
@@ -297,7 +305,7 @@
             font-size: var(--font-size-xs);
             border-radius: var(--radius-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: color 0.2s, background-color 0.2s;
             color: var(--text-tertiary);
         }
 
@@ -366,10 +374,12 @@
             padding: var(--space-xs) var(--space-sm);
             border-radius: var(--radius-md);
             cursor: pointer;
-            transition: all 0.15s;
+            transition: color 0.1s ease, background-color 0.1s ease;
             font-family: var(--font-mono);
             font-size: var(--font-size-sm);
             color: var(--text-secondary);
+            /* 优化：减少重绘 */
+            will-change: auto;
         }
 
         .tree-header:hover {
@@ -411,13 +421,13 @@
 
         .tree-node.expanded > .tree-children {
             display: block;
-            animation: slideDown 0.2s ease-out;
+            animation: slideDown 0.15s ease-out;
         }
 
         @keyframes slideDown {
             from {
                 opacity: 0;
-                transform: translateY(-4px);
+                transform: translateY(-2px);
             }
             to {
                 opacity: 1;
@@ -432,7 +442,7 @@
             padding: var(--space-xs) var(--space-sm);
             border-radius: var(--radius-md);
             cursor: pointer;
-            transition: all 0.15s;
+            transition: color 0.15s, background-color 0.15s;
             font-family: var(--font-mono);
             font-size: var(--font-size-sm);
             color: var(--text-secondary);
@@ -484,6 +494,9 @@
         .search-box {
             position: relative;
             margin: 0 var(--space-xl) var(--space-md);
+            z-index: 1;
+            /* 优化渲染性能 */
+            contain: layout style;
         }
 
         .search-box input {
@@ -495,16 +508,17 @@
             color: var(--text-primary);
             font-family: var(--font-display);
             font-size: var(--font-size-md);
-            transition: all 0.2s;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            /* 优化：移除硬件加速，使用contain优化渲染 */
+            contain: layout style paint;
+            will-change: auto;
         }
 
         .search-box input:focus {
             outline: none;
             border-color: var(--accent-primary);
             background: var(--bg-tertiary);
-            box-shadow:
-                0 0 0 3px var(--accent-primary-dim),
-                0 0 20px rgba(0, 245, 212, 0.15);
+            box-shadow: 0 0 0 3px var(--accent-primary-dim);
         }
 
         .search-icon {
@@ -514,6 +528,10 @@
             transform: translateY(-50%);
             color: var(--text-tertiary);
             font-size: 14px;
+            pointer-events: none;
+            z-index: 2;
+            /* 优化：防止GPU过度使用 */
+            will-change: auto;
         }
 
         .items-container {
@@ -543,6 +561,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
             gap: var(--space-md);
+            /* 优化：隔离渲染上下文 */
+            contain: layout style;
         }
 
         .item-card {
@@ -551,12 +571,16 @@
             border-radius: var(--radius-lg);
             padding: var(--space-lg);
             cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
             position: relative;
             overflow: hidden;
             box-shadow:
                 0 1px 3px rgba(0, 0, 0, 0.2),
                 inset 0 1px 0 rgba(255, 255, 255, 0.03);
+            /* 优化：移除will-change以减少GPU内存占用 */
+            will-change: auto;
+            /* 优化：使用contain隔离渲染 */
+            contain: layout style paint;
         }
 
         .item-card::before {
@@ -574,10 +598,10 @@
         .item-card:hover {
             border-color: var(--border-strong);
             transform: translateY(-2px);
+            /* 优化：简化阴影效果以提升性能 */
             box-shadow:
-                0 8px 16px rgba(0, 0, 0, 0.3),
-                0 0 24px rgba(0, 245, 212, 0.08),
-                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+                0 4px 12px rgba(0, 0, 0, 0.3),
+                0 0 16px rgba(0, 245, 212, 0.06);
         }
 
         .item-card:hover::before {
@@ -604,10 +628,12 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
             flex-shrink: 0;
             margin-top: 1px;
             box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+            /* 优化：减少GPU使用 */
+            will-change: auto;
         }
 
         .checkbox.checked {
@@ -937,6 +963,17 @@
         @keyframes fadeIn {
             from { opacity: 0; }
             to { opacity: 1; }
+        }
+
+        /* 优化：为Chrome添加额外的渲染优化 */
+        @media screen and (-webkit-min-device-pixel-ratio: 0) {
+            /* Chrome/WebKit特定优化 */
+            .item-card,
+            .search-box input,
+            .checkbox {
+                -webkit-backface-visibility: hidden;
+                backface-visibility: hidden;
+            }
         }
 
         /* 模态框 */
@@ -1643,12 +1680,36 @@
             mounted() {
                 this.loadDates();
                 // 点击外部关闭日历
-                document.addEventListener('click', this.handleClickOutside);
+                document.addEventListener('click', this.handleClickOutside, { passive: true });
+                // 优化：添加窗口大小变化监听，使用防抖
+                this.resizeHandler = this.debounce(() => {
+                    this.$forceUpdate();
+                }, 250);
+                window.addEventListener('resize', this.resizeHandler, { passive: true });
             },
             beforeUnmount() {
                 document.removeEventListener('click', this.handleClickOutside);
+                if (this.resizeHandler) {
+                    window.removeEventListener('resize', this.resizeHandler);
+                }
+                // 清理定时器
+                if (this.saveTimeout) {
+                    clearTimeout(this.saveTimeout);
+                }
             },
             methods: {
+                // 优化：防抖函数
+                debounce(func, wait) {
+                    let timeout;
+                    return function executedFunction(...args) {
+                        const later = () => {
+                            clearTimeout(timeout);
+                            func(...args);
+                        };
+                        clearTimeout(timeout);
+                        timeout = setTimeout(later, wait);
+                    };
+                },
                 getTodayDate() {
                     return new Date().toISOString().split('T')[0];
                 },
@@ -1704,6 +1765,8 @@
                 },
                 // 点击外部关闭日历
                 handleClickOutside(event) {
+                    // 优化：添加性能检查，避免频繁计算
+                    if (!this.showCalendar) return;
                     if (!event.target.closest('.calendar-wrapper')) {
                         this.closeCalendar();
                     }
@@ -1776,12 +1839,18 @@
                         return;
                     }
 
-                    const query = this.searchQuery.toLowerCase();
-                    this.filteredItems = this.items.filter(item =>
-                        item.title.toLowerCase().includes(query) ||
-                        (item.details && item.details.toLowerCase().includes(query)) ||
-                        (item.note && item.note.toLowerCase().includes(query))
-                    );
+                    const query = this.searchQuery.toLowerCase().trim();
+                    // 优化：使用简单的循环替代复杂的filter，提升性能
+                    const filtered = [];
+                    for (let i = 0; i < this.items.length; i++) {
+                        const item = this.items[i];
+                        if (item.title.toLowerCase().includes(query) ||
+                            (item.details && item.details.toLowerCase().includes(query)) ||
+                            (item.note && item.note.toLowerCase().includes(query))) {
+                            filtered.push(item);
+                        }
+                    }
+                    this.filteredItems = filtered;
                 },
                 async toggleItem(item) {
                     item.checked = !item.checked;
