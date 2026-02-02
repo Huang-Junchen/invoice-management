@@ -68,21 +68,28 @@ Invoice/
 ├── app/                        # 应用代码
 │   ├── __init__.py
 │   ├── main.py                 # FastAPI应用入口
-│   ├── models.py               # 数据模型
+│   ├── models.py               # 数据模型（Pydantic）
 │   ├── services/               # 业务逻辑层
+│   │   ├── __init__.py
 │   │   ├── file_service.py     # 文件操作服务
 │   │   └── invoice_service.py  # 发票处理服务
 │   ├── utils/                  # 工具函数
-│   │   └── parser.py           # Markdown解析
+│   │   ├── __init__.py
+│   │   └── parser.py           # Markdown解析器
 │   └── static/                 # 前端静态文件
-│       └── index.html          # Web界面
-├── data/                       # 数据存储目录
-├── .venv/                      # 虚拟环境目录
+│       └── index.html          # Vue.js单页应用
+├── data/                       # 数据存储目录（本地开发）
+├── backups/                    # 备份目录
+├── .venv/                      # 虚拟环境目录（自动创建）
 ├── start.sh                    # 快速启动脚本
 ├── Dockerfile                  # Docker镜像配置
 ├── docker-compose.yml          # Docker编排配置
-├── requirements.txt            # Python依赖
-└── README.md                   # 本文件
+├── requirements.txt            # Python依赖列表
+├── .env.example               # 环境变量模板
+├── .env.local                 # 本地开发配置示例
+├── .dockerignore              # Docker构建忽略文件
+├── .gitignore                 # Git忽略文件
+└── README.md                  # 本文件
 ```
 
 ## 使用说明
@@ -652,6 +659,13 @@ MIT License
 欢迎提交 Issue 和 Pull Request！
 
 ## 更新日志
+
+### v2.1.1 (2026-02-02)
+- 清理项目结构，删除冗余文件
+  - 删除 get-pip.py（非项目必需）
+  - 删除 invoice-checker.html（旧版前端）
+- 更新 README.md，完善项目结构说明
+- 确保文档与实际项目文件一致
 
 ### v2.1.0 (2026-02-02)
 - 重构代码结构，移除旧的命令行工具
