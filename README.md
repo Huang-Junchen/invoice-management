@@ -27,18 +27,29 @@ docker-compose up -d
 
 ### 本地运行（推荐用于开发和测试）
 
+**一键启动：**
+
 ```bash
-# 安装依赖
+./start.sh
+```
+
+**手动启动：**
+
+```bash
+# 激活虚拟环境
+source .venv/bin/activate
+
+# 安装依赖（首次运行）
 pip install -r requirements.txt
 
 # 启动服务
-python run_local.py        # Windows/Linux/Mac 通用
-# 或双击 start.bat (Windows)
-# 或运行 ./start.sh (Linux/Mac)
-
-# 访问应用
-# 浏览器打开 http://localhost:8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
+
+**访问应用：**
+- 前端界面: http://localhost:8000
+- API文档: http://localhost:8000/docs
+- 健康检查: http://localhost:8000/api/health
 
 ## 目录
 
@@ -65,14 +76,13 @@ Invoice/
 │   │   └── parser.py           # Markdown解析
 │   └── static/                 # 前端静态文件
 │       └── index.html          # Web界面
-├── data/                       # 数据存储目录（本地开发）
-├── run_local.py               # 本地开发启动脚本
-├── start.bat                  # Windows快速启动
-├── start.sh                   # Linux/Mac快速启动
+├── data/                       # 数据存储目录
+├── .venv/                      # 虚拟环境目录
+├── start.sh                    # 快速启动脚本
 ├── Dockerfile                  # Docker镜像配置
 ├── docker-compose.yml          # Docker编排配置
 ├── requirements.txt            # Python依赖
-└── README.md                  # 本文件
+└── README.md                   # 本文件
 ```
 
 ## 使用说明
@@ -82,6 +92,7 @@ Invoice/
 应用支持两种数据格式：
 
 **普通文本格式：**
+
 ```
 梦蒂莎送卓越
 黄米颗粒做26米
@@ -92,6 +103,7 @@ Invoice/
 ```
 
 **Markdown 勾选框格式：**
+
 ```markdown
 - [ ] 梦蒂莎送卓越
   黄米颗粒做26米
@@ -172,9 +184,28 @@ Invoice/
 - Python 3.8 或更高版本
 - pip 包管理器
 
+### 快速启动
+
+**最简单的方式：**
+
+```bash
+./start.sh
+```
+
+**手动启动：**
+
+```bash
+# 激活虚拟环境
+source .venv/bin/activate
+
+# 启动服务
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
 ### 安装依赖
 
 ```bash
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -184,47 +215,45 @@ pip install -r requirements.txt
 pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
 ```
 
-### 启动服务
+### 常用命令
 
-**Windows 用户：**
+**激活虚拟环境：**
+
 ```bash
-# 方式1：双击 start.bat
-# 方式2：命令行
-python run_local.py
+source .venv/bin/activate
 ```
 
-**Linux/Mac 用户：**
-```bash
-# 方式1：使用脚本
-./start.sh
+**安装新包：**
 
-# 方式2：直接运行
-python3 run_local.py
+```bash
+pip install package-name
 ```
 
-**传统方式：**
+**退出虚拟环境：**
+
 ```bash
-uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+deactivate
 ```
 
 ### 配置选项
 
-**环境变量：**
+**修改端口：**
 
 ```bash
-# 监听地址（127.0.0.1 仅本机，0.0.0.0 允许局域网）
-export HOST=127.0.0.1
-
-# 端口号
-export PORT=8000
-
-# 是否自动重载（true/false）
-export RELOAD=true
+python -m uvicorn app.main:app --reload --port 8080
 ```
 
-**数据目录：**
+**仅本机访问：**
 
-本地开发模式会自动使用项目根目录下的 `data` 文件夹存储数据。
+```bash
+python -m uvicorn app.main:app --reload --host 127.0.0.1
+```
+
+**允许局域网访问：**
+
+```bash
+python -m uvicorn app.main:app --reload --host 0.0.0.0
+```
 
 ### 开发工作流
 
@@ -235,18 +264,21 @@ export RELOAD=true
 ### 常见问题
 
 **Q: 端口被占用怎么办？**
+
 ```bash
-export PORT=8080
-python run_local.py
+# 使用其他端口
+python -m uvicorn app.main:app --reload --port 8080
 ```
 
 **Q: 如何允许局域网访问？**
+
 ```bash
-export HOST=0.0.0.0
-python run_local.py
+# 监听所有网络接口
+python -m uvicorn app.main:app --reload --host 0.0.0.0
 ```
 
 **Q: 数据存在哪里？**
+
 A: 本地模式数据存在项目根目录的 `data/` 文件夹。
 
 ## Docker 部署
@@ -289,13 +321,11 @@ invoice/
 ├── app/
 ├── Dockerfile
 ├── docker-compose.yml
-├── requirements.txt
-└── .env.example
+└── requirements.txt
 ```
 
-**上传方法：**
-
 **使用 SCP 上传：**
+
 ```bash
 scp -r Invoice/* admin@nas-ip:/volume1/docker/invoice/
 ```
@@ -358,11 +388,13 @@ ports:
 不同 NAS 的路径示例：
 
 **Synology NAS:**
+
 ```env
 DATA_PATH=/volume1/docker/invoice/data
 ```
 
 **QNAP NAS:**
+
 ```env
 DATA_PATH=/share/CACHEDEV1_DATA/docker/invoice/data
 ```
@@ -382,6 +414,7 @@ TZ=Asia/Tokyo
 ### 维护命令
 
 **查看日志：**
+
 ```bash
 # 实时查看日志
 docker-compose logs -f
@@ -391,6 +424,7 @@ docker-compose logs --tail=100
 ```
 
 **容器管理：**
+
 ```bash
 # 重启容器
 docker-compose restart
@@ -406,8 +440,6 @@ docker-compose ps
 ```
 
 **更新应用：**
-
-当代码更新后，需要重新构建并更新容器：
 
 ```bash
 # 1. 停止并删除旧容器
@@ -428,6 +460,7 @@ docker-compose logs -f
 ### 故障排查
 
 **容器无法启动：**
+
 ```bash
 # 检查日志
 docker-compose logs invoice-app
@@ -440,6 +473,7 @@ chmod 777 /volume1/docker/invoice/data
 ```
 
 **无法访问 Web 界面：**
+
 ```bash
 # 检查容器状态
 docker-compose ps
@@ -474,6 +508,7 @@ curl http://localhost:8000/api/health
 所有数据保存在配置的数据目录下，文件格式为 `{日期}.md`
 
 **Docker 部署：**
+
 ```
 /data/invoices/
 ├── 2026-01-21.md
@@ -482,6 +517,7 @@ curl http://localhost:8000/api/health
 ```
 
 **本地开发：**
+
 ```
 data/
 ├── 2026-01-21.md
@@ -492,6 +528,7 @@ data/
 ### 备份数据
 
 **手动备份：**
+
 ```bash
 # 打包数据
 tar -czf invoice_backup_$(date +%Y%m%d).tar.gz /path/to/data
@@ -503,6 +540,7 @@ cp invoice_backup_*.tar.gz /backup/location/
 **自动备份脚本：**
 
 创建 `backup.sh`：
+
 ```bash
 #!/bin/bash
 BACKUP_DIR="/path/to/backups"
@@ -522,6 +560,7 @@ echo "备份完成: invoice_$DATE.tar.gz"
 ```
 
 添加到 crontab：
+
 ```bash
 # 每天凌晨2点备份
 0 2 * * * /path/to/backup.sh
@@ -566,6 +605,12 @@ A: Docker 部署参考"更新应用"章节；本地开发直接拉取最新代�
 ### Q: 文件大小有限制吗？
 A: 建议单个文件不超过 10MB，包含的项目数量不超过 1000 个。
 
+### Q: 看到 `(.venv)` 提示符是什么意思？
+A: 表示虚拟环境已激活，可以正常使用 Python 和已安装的包。
+
+### Q: 如何停止服务？
+A: 按 Ctrl+C 停止服务。
+
 ## 使用场景
 
 ### 每日发票核对
@@ -578,7 +623,7 @@ A: 建议单个文件不超过 10MB，包含的项目数量不超过 1000 个。
 
 ### 局域网团队协作
 
-1. 在一台电脑上启动服务：`export HOST=0.0.0.0 && python run_local.py`
+1. 在一台电脑上启动服务：`python -m uvicorn app.main:app --reload --host 0.0.0.0`
 2. 团队成员通过浏览器访问 `http://服务器IP:8000`
 3. 多人同时查看和更新发票状态
 4. 自动保存，实时同步
@@ -596,6 +641,7 @@ A: 建议单个文件不超过 10MB，包含的项目数量不超过 1000 个。
 - **前端**: HTML + Vue.js 3
 - **部署**: Docker + Docker Compose
 - **存储**: 文件系统 (Markdown 格式)
+- **开发服务器**: Uvicorn
 
 ## 许可证
 
@@ -612,6 +658,7 @@ MIT License
 - 优化文件导入和导出功能
 - 改进本地开发体验
 - 整合文档到单一 README
+- 简化启动方式，统一使用 start.sh
 
 ### v2.0.0 (2026-01-21)
 - 完整的 Web 应用版本
