@@ -15,52 +15,42 @@
 
 ## 快速开始
 
-### 使用Docker Compose（推荐）
+### Docker 部署（推荐用于生产环境）
 
-1. 克隆项目
 ```bash
-git clone <repository-url>
-cd Invoice
-```
-
-2. 配置环境变量
-```bash
-cp .env.example .env
-# 编辑 .env 文件，修改数据路径等配置
-```
-
-3. 启动服务
-```bash
+# 启动服务
 docker-compose up -d
+
+# 访问应用
+# 浏览器打开 http://localhost:8000
 ```
 
-4. 访问应用
+📖 **详细部署说明**: 查看《Docker部署说明.md》
 
-打开浏览器访问 `http://localhost:8000`
+### 本地运行（推荐用于开发和测试）
 
-### 本地开发
-
-1. 安装依赖
 ```bash
+# 安装依赖
 pip install -r requirements.txt
+
+# 启动服务
+python run_local.py        # Windows/Linux/Mac 通用
+# 或双击 start.bat (Windows)
+# 或运行 ./start.sh (Linux/Mac)
+
+# 访问应用
+# 浏览器打开 http://localhost:8000
 ```
 
-2. 启动服务（推荐使用启动脚本）
-```bash
-# Windows 用户
-python run_local.py
-# 或双击 start.bat
+📖 **详细开发说明**: 查看《本地开发说明.md》
 
-# Linux/Mac 用户
-python3 run_local.py
-# 或运行 ./start.sh
-```
+### 使用说明
 
-3. 访问应用
-
-打开浏览器访问 `http://localhost:8000`
-
-📖 **详细说明**: 查看《本地开发说明.md》
+详细的使用指南请查看《使用说明.md》，包括：
+- 创建和管理日期
+- 导入发票文件
+- 勾选确认项目
+- 导出未完成项目
 
 ## 项目结构
 
@@ -226,37 +216,19 @@ A: 参考 `Docker部署说明.md` 中的"更新应用"章节。
 
 ## 开发
 
-### 本地运行开发服务器
+### 本地运行
 
-**推荐方式：使用启动脚本**
-```bash
-# Windows
-python run_local.py
-
-# Linux/Mac
-python3 run_local.py
-```
-
-**传统方式：**
 ```bash
 # 安装依赖
 pip install -r requirements.txt
 
 # 运行开发服务器
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python run_local.py        # Windows/Linux/Mac 通用
+# 或
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
 📖 **详细开发文档**: 查看《本地开发说明.md》
-
-### 运行测试
-
-```bash
-# 安装测试依赖
-pip install pytest pytest-asyncio httpx
-
-# 运行测试
-pytest tests/
-```
 
 ## 许可证
 
@@ -268,14 +240,13 @@ MIT License
 
 ## 更新日志
 
-### v2.0.0 (2026-01-21)
-- 完整的Web应用版本
-- 支持按日期管理
-- Docker部署支持
-- 多设备访问
-- 自动保存功能
+### v2.1.0 (2026-02-02)
+- 重构代码结构，移除旧的命令行工具
+- 优化文件导入和导出功能
+- 改进本地开发体验
 
-### v1.0.0
-- 初始版本
-- 命令行工具
-- 单页面Web应用
+### v2.0.0 (2026-01-21)
+- 完整的 Web 应用版本
+- 支持按日期管理发票项目
+- Docker 部署支持
+- 多设备访问和自动保存
