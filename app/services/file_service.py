@@ -3,6 +3,7 @@
 处理文件系统的读写操作
 """
 import os
+import shutil
 import logging
 from pathlib import Path
 from datetime import datetime
@@ -225,9 +226,6 @@ async def backup_file(date: str, backup_dir: str = "/backup") -> Path:
     Returns:
         Path: 备份文件路径
     """
-    import shutil
-    from datetime import datetime
-
     filepath = await get_file_path(date)
 
     if not filepath.exists():

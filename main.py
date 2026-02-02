@@ -252,9 +252,9 @@ def main():
     """
     主函数 - 处理指定路径的markdown文件
     """
-    # 基础路径
-    base_path = "E:\obsidian\dreambot\998-Temp\发票"
-    
+    # 基础路径 - 可通过环境变量配置
+    base_path = os.getenv("INVOICE_DIR", "E:\\obsidian\\dreambot\\998-Temp\\发票")
+
     # 获取目录下所有markdown文件并按日期倒序排序
     expanded_base_path = expand_user_path(base_path)
     
@@ -307,72 +307,5 @@ def main():
         print("请输入有效的数字")
 
 
-# 如果你知道具体的文件名，也可以直接调用这些函数
-def process_specific_file(file_name, operation="extract"):
-    """
-    直接处理指定文件名的函数
-    
-    参数:
-    file_name: 文件名
-    operation: 操作类型，'extract' 或 'add_checkboxes'
-    """
-    base_path = "E:/obsidian//dreambot/998-Temp/发票"
-    input_file_path = os.path.join(base_path, file_name)
-    
-    if operation == "extract":
-        return process_invoice_file(input_file_path)
-    elif operation == "add_checkboxes":
-        return add_checkboxes_to_file(input_file_path)
-    else:
-        print("未知的操作类型")
-        return None
-
-
-# 测试添加勾选框功能
-def test_add_checkboxes():
-    """测试添加勾选框功能"""
-    test_text = """梦蒂莎送卓越
-黄米颗粒做26米
-
-菲雨公主送创鑫
-0.7咖啡植绒2件
-黄米颗粒羊绒200米
-
-百创
-4米加厚佳积布黑色 387米
-
-亿足
-红棕豹纹米兰貂2件
-
-乔佳送合发
-卡其牛奶丝35米
-
-菲雨公主0.7咖啡植绒124+100米
-
-耐力中底
-1645咖啡水晶超柔  260米127+125=252
-0090卡其水晶超柔  60米
-
-新利皮革（步云路58号）
-0.7黑色植绒1件（100米）100
-
-可以美吖送2栋
-L102射出钩黄色2个
-L102不抓毛黄色3个，A173不抓毛棕色2个
-
-富邦复合厂
-本白8米双面布10件，黑色8米双面布1件
-
-迎新复合厂
-黑色薄羊毛3件，白色薄羊毛1件"""
-    
-    result = add_checkboxes_to_text(test_text)
-    print("测试结果:")
-    print(result)
-
 if __name__ == "__main__":
-    # 如果要测试添加勾选框功能，取消下面的注释
-    # test_add_checkboxes()
-    # exit()
-    
     main()
